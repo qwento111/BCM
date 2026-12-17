@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BCM Смены">
+  <title>BCM — Учёт смен и зарплаты</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f3f4f6;
+      --bg-card: #ffffff;
+      --bg-card-sub: #f9fafb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green-main: #059669;
+      --green-soft: #ecfdf5;
+      --amber-main: #d97706;
+      --amber-soft: #fffbeb;
+      --red-main: #dc2626;
+      --red-soft: #fef2f2;
+      --input-bg: #ffffff;
+    }
+
+    html.dark {
+      --bg-app: #090d16;
+      --bg-card: #111827;
+      --bg-card-sub: #1a2234;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #273248;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --green-main: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --amber-main: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red-main: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.15);
+      --input-bg: #161f30;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.125rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .sub-card {
+      background-color: var(--bg-card-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 0.875rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      font-size: 16px !important;
+      line-height: 1.4;
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 44px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .rate-preset-btn.active,
+    .period-pill.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .tab-bar {
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding-bottom: max(env(safe-area-inset-bottom, 8px), 54px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="pb-24">
+
+  <!-- Верхняя панель приложения -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-card)]/95 backdrop-blur-md">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs tracking-tight shadow-sm shrink-0">
+          BCM
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold leading-tight truncate">BCM Зарплата</h1>
+          <p class="text-[11px] text-[var(--text-muted)] truncate">Неделя Пн–Вс • Выплата Чт</p>
+        </div>
+      </div>
+
+      <button id="theme-toggle" type="button" aria-label="Переключить тему"
+        class="p-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card-sub)] text-[var(--text-main)] active:scale-95 transition shrink-0">
+        <svg id="icon-sun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Основной контейнер экранов -->
+  <main class="max-w-lg mx-auto px-4 pt-3 space-y-4">
+
+    <!-- ==================== ЭКРАН 1: СВОДКА ==================== -->
+    <section id="screen-summary" class="space-y-3.5">
+
+      <!-- Карточка 1: Текущая неделя (Пн–Вс) -->
+      <div class="card p-4 space-y-3" id="current-week-card">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--green-main)]">Текущая неделя</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--green-soft)] text-[var(--green-main)]">Пн–Вс</span>
+            </div>
+            <p id="cw-range" class="text-sm font-semibold mt-0.5">—</p>
+            <p id="cw-thursday" class="text-xs text-[var(--text-muted)]">Ближайший четверг выплаты: —</p>
+          </div>
+          <button type="button" id="btn-quick-add-cw"
+            class="px-3 py-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold active:scale-95 transition shrink-0">
+            + Смена
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="sub-card p-2.5">
+            <div class="text-[11px] text-[var(--text-muted)]">К выплате BCM</div>
+            <div id="cw-bcm-payout" class="text-base font-extrabold text-[var(--accent)] mt-0.5">$0.00</div>
+          </div>
+          <div class="sub-card p-2.5">
+            <div class="text-[11px] text-[var(--text-muted)]">Наличные</div>
+            <div id="cw-cash-total" class="text-base font-extrabold text-[var(--green-main)] mt-0.5">$0.00</div>
+          </div>
+          <div class="sub-card p-2.5">
+            <div class="text-[11px] text-[var(--text-muted)]">Всего доход</div>
+            <div id="cw-grand-total" class="text-base font-extrabold mt-0.5">$0.00</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-[var(--text-muted)] px-1">
+          <span id="cw-hours-miles">0 ч</span>
+          <span id="cw-tips-comm">TIPS карта: $0 • Services: $0</span>
+        </div>
+
+        <!-- Раскрываемый список смен текущей недели -->
+        <div class="pt-1 border-t border-[var(--border-color)]">
+          <button type="button" id="btn-toggle-cw-shifts"
+            class="w-full flex items-center justify-between text-xs font-semibold text-[var(--text-muted)] py-1">
+            <span id="cw-shifts-toggle-label">Смены текущей недели (0)</span>
+            <svg id="cw-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+          <div id="cw-shifts-list" class="hidden space-y-2 mt-2"></div>
+        </div>
+      </div>
+
+      <!-- Карточка 2: Тепловой календарь смен за месяц -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Календарь смен за месяц</h2>
+            <p id="cal-month-label" class="text-xs font-semibold text-[var(--accent)] mt-0.5">Декабрь 2026</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-cal-prev" aria-label="Предыдущий месяц"
+              class="w-8 h-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card-sub)] flex items-center justify-center text-sm font-bold active:scale-95 transition">
+              ‹
+            </button>
+            <button type="button" id="btn-cal-next" aria-label="Следующий месяц"
+              class="w-8 h-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card-sub)] flex items-center justify-center text-sm font-bold active:scale-95 transition">
+              ›
+            </button>
+          </div>
+        </div>
+
+        <!-- Легенда цветов -->
+        <div class="flex items-center justify-between gap-1 text-[10px] text-[var(--text-muted)] flex-wrap">
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block bg-[var(--bg-card-sub)] border border-[var(--border-color)]"></i>Вых</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block bg-emerald-500/85"></i>до 5 ч</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block bg-amber-400/90"></i>5–8 ч</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block bg-rose-500/90"></i>8–10+ ч</span>
+        </div>
+
+        <!-- Заголовки дней недели Пн–Вс -->
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-[var(--text-muted)] pt-1">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+        </div>
+
+        <!-- Сетка дней месяца -->
+        <div id="heatmap-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <!-- Детали выбранного дня -->
+        <div id="cal-day-detail" class="hidden sub-card p-2.5 text-xs flex items-center justify-between gap-2"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== ЭКРАН 2: + СМЕНА ==================== -->
+    <section id="screen-add" class="hidden space-y-4">
+      <form id="shift-form" class="card p-4 space-y-4" novalidate>
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="form-title" class="text-base font-extrabold">Новая смена BCM</h2>
+            <p id="form-week-hint" class="text-xs text-[var(--text-muted)]">Попадёт в неделю Пн–Вс</p>
+          </div>
+          <button type="button" id="btn-cancel-edit" class="hidden text-xs font-semibold text-[var(--red-main)] px-2.5 py-1.5 rounded-xl bg-[var(--red-soft)]">
+            Отмена
+          </button>
+        </div>
+
+        <input type="hidden" id="edit-shift-id" value="">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label for="f-date" class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Дата смены</label>
+            <input type="date" id="f-date" required>
+          </div>
+          <div class="min-w-0">
+            <label for="f-hours" class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Часы работы</label>
+            <input type="number" id="f-hours" inputmode="decimal" step="0.25" min="0" placeholder="8.0" required>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="f-rate" class="text-xs font-semibold text-[var(--text-muted)]">Ставка ($/час)</label>
+            <div class="flex gap-1.5">
+              <button type="button" data-rate="20" class="rate-preset-btn active px-3 py-1 rounded-lg border border-[var(--border-color)] text-xs font-bold transition">
+                $20
+              </button>
+              <button type="button" data-rate="22" class="rate-preset-btn px-3 py-1 rounded-lg border border-[var(--border-color)] text-xs font-bold transition">
+                $22
+              </button>
+            </div>
+          </div>
+          <input type="number" id="f-rate" inputmode="decimal" step="0.5" min="0" value="20" required>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="f-miles" class="text-xs font-semibold text-[var(--text-muted)]">Пробег (мили, если были)</label>
+            <span id="f-miles-calc-hint" class="text-[11px] text-[var(--text-muted)]">0 mi = $0.00</span>
+          </div>
+          <input type="number" id="f-miles" inputmode="decimal" step="0.1" min="0" placeholder="Оставьте пустым, если миль не было">
+        </div>
+
+        <div class="sub-card p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[var(--accent)]">В выплату от BCM в четверг (100%)</span>
+            <span class="text-[10px] text-[var(--text-muted)]">В компанию</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="f-tips-card" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">TIPS на карту ($)</label>
+              <input type="number" id="f-tips-card" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+            </div>
+            <div class="min-w-0">
+              <label for="f-services" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Services / Comm ($)</label>
+              <input type="number" id="f-services" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-card p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[var(--green-main)]">Наличные на руки сразу</span>
+            <span class="text-[10px] text-[var(--text-muted)]">Не входят в чек BCM</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="min-w-0">
+              <label for="f-tips-cash" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Чаевые нал ($)</label>
+              <input type="number" id="f-tips-cash" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+            </div>
+            <div class="min-w-0">
+              <label for="f-extra-cash" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Экстра кэш ($)</label>
+              <input type="number" id="f-extra-cash" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="f-note" class="block text-xs font-semibold text-[var(--text-muted)] mb-1">Заметка / Номер заказа</label>
+          <input type="text" id="f-note" placeholder="Например: Job #412, 2 заказа, пианино...">
+        </div>
+
+        <div class="rounded-2xl p-3.5 bg-blue-600/10 border border-blue-500/30 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[var(--text-muted)]">От BCM в четверг:</span>
+            <strong id="preview-bcm" class="text-sm font-extrabold text-[var(--accent)]">$0.00</strong>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[var(--text-muted)]">Наличные на руки:</span>
+            <strong id="preview-cash" class="text-sm font-extrabold text-[var(--green-main)]">$0.00</strong>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-blue-500/20">
+            <span class="font-semibold">Итого за смену:</span>
+            <strong id="preview-total" class="text-base font-extrabold">$0.00</strong>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-shift"
+          class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
+          Сохранить смену
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== ЭКРАН 3: ИСТОРИЯ И ИТОГИ ==================== -->
+    <section id="screen-history" class="hidden space-y-4">
+
+      <!-- Карточка прошлой недели (Пн–Вс) + Сверка -->
+      <div class="card p-4 space-y-3" id="last-week-card">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Прошлая неделя</span>
+              <span id="lw-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--amber-soft)] text-[var(--amber-main)]">
+                Ожидает сверки
+              </span>
+            </div>
+            <p id="lw-range" class="text-sm font-semibold mt-0.5">—</p>
+            <p id="lw-thursday" class="text-xs text-[var(--text-muted)]">Выплата от BCM: —</p>
+          </div>
+
+          <button id="btn-open-reconcile" type="button"
+            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm active:scale-95 transition shrink-0">
+            Сверить
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="sub-card p-2.5">
+            <div class="text-[11px] text-[var(--text-muted)]">От BCM (Чт)</div>
+            <div id="lw-bcm-payout" class="text-base font-extrabold text-[var(--accent)] mt-0.5">$0.00</div>
+          </div>
+          <div class="sub-card p-2.5">
+            <div class="text-[11px] text-[var(--text-muted)]">Наличные</div>
+            <div id="lw-cash-total" class="text-base font-extrabold text-[var(--green-main)] mt-0.5">$0.00</div>
+          </div>
+          <div class="sub-card p-2.5">
+            <div class="text-[11px] text-[var(--text-muted)]">Часы / Смены</div>
+            <div id="lw-hours-shifts" class="text-sm font-bold mt-1">0 ч / 0</div>
+          </div>
+        </div>
+
+        <!-- Детализация прошлой недели -->
+        <div class="sub-card px-3 py-2 flex items-center justify-between gap-2 text-[11px] flex-wrap">
+          <span class="text-[var(--text-muted)]">Services: <strong id="lw-services-sum" class="text-[var(--text-main)]">$0</strong></span>
+          <span class="text-[var(--text-muted)]">TIPS комп.: <strong id="lw-tipscard-sum" class="text-[var(--accent)]">$0</strong></span>
+          <span class="text-[var(--text-muted)]">Нал руки: <strong id="lw-cash-detail-sum" class="text-[var(--green-main)]">$0</strong></span>
+        </div>
+
+        <!-- Результат сверки -->
+        <div id="lw-reconcile-result" class="hidden sub-card p-3 space-y-1 text-xs"></div>
+
+        <!-- Раскрываемый список смен прошлой недели -->
+        <div class="pt-1 border-t border-[var(--border-color)]">
+          <button type="button" id="btn-toggle-lw-shifts"
+            class="w-full flex items-center justify-between text-xs font-semibold text-[var(--text-muted)] py-1">
+            <span id="lw-shifts-toggle-label">Смены прошлой недели</span>
+            <svg id="lw-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+          <div id="lw-shifts-list" class="hidden space-y-2 mt-2"></div>
+        </div>
+      </div>
+
+      <!-- Блок итогов и фильтр периода -->
+      <div class="card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="totals-period-heading" class="text-sm font-extrabold">Итоги: Этот месяц</h2>
+          <span id="totals-shifts-count" class="text-xs font-semibold text-[var(--text-muted)]">0 смен</span>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" data-period="this_month" class="period-pill active px-3 py-1.5 rounded-xl border border-[var(--border-color)] text-xs font-semibold shrink-0">
+            Этот месяц
+          </button>
+          <button type="button" data-period="last_month" class="period-pill px-3 py-1.5 rounded-xl border border-[var(--border-color)] text-xs font-semibold shrink-0">
+            Прошлый месяц
+          </button>
+          <button type="button" data-period="all_time" class="period-pill px-3 py-1.5 rounded-xl border border-[var(--border-color)] text-xs font-semibold shrink-0">
+            За всё время
+          </button>
+          <button type="button" data-period="custom" class="period-pill px-3 py-1.5 rounded-xl border border-[var(--border-color)] text-xs font-semibold shrink-0">
+            Свой период
+          </button>
+        </div>
+
+        <div id="summary-custom-dates" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+          <div class="min-w-0">
+            <label for="sum-date-from" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">С даты</label>
+            <input type="date" id="sum-date-from">
+          </div>
+          <div class="min-w-0">
+            <label for="sum-date-to" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">По дату</label>
+            <input type="date" id="sum-date-to">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="sub-card p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">Общий заработок</div>
+            <div id="tot-grand" class="text-lg font-extrabold mt-0.5">$0.00</div>
+            <div id="tot-avg-rate" class="text-[11px] text-[var(--accent)] font-semibold mt-0.5">Реал. ставка: $0.00/ч</div>
+          </div>
+
+          <div class="sub-card p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">Выплаты BCM (Чт)</div>
+            <div id="tot-bcm" class="text-lg font-extrabold text-[var(--accent)] mt-0.5">$0.00</div>
+            <div id="tot-base-miles" class="text-[11px] text-[var(--text-muted)] mt-0.5">База + Мили: $0</div>
+          </div>
+
+          <div class="sub-card p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">Наличные на руки</div>
+            <div id="tot-cash" class="text-base font-extrabold text-[var(--green-main)] mt-0.5">$0.00</div>
+            <div id="tot-cash-split" class="text-[11px] text-[var(--text-muted)] mt-0.5">Чай: $0 • Экстра: $0</div>
+          </div>
+
+          <div class="sub-card p-3">
+            <div class="text-[11px] text-[var(--text-muted)]">Отработано</div>
+            <div id="tot-hours" class="text-base font-extrabold mt-0.5">0 ч</div>
+            <div id="tot-tips-comm" class="text-[11px] text-[var(--text-muted)] mt-0.5">TIPS карта + Comm: $0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border-color)]">
+          <button type="button" id="btn-export-csv"
+            class="py-2.5 px-3 rounded-xl bg-[var(--bg-card-sub)] border border-[var(--border-color)] text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            Скачать CSV
+          </button>
+          <button type="button" id="btn-copy-report"
+            class="py-2.5 px-3 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            Копировать текст
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--border-color)]">
+          <button type="button" id="btn-open-paste-import"
+            class="py-2 px-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-bold active:scale-95 transition">
+            Вставить из таблицы
+          </button>
+          <button type="button" id="btn-copy-for-sheets"
+            class="py-2 px-2.5 rounded-xl bg-[var(--bg-card-sub)] border border-[var(--border-color)] text-[var(--text-main)] text-[11px] font-semibold active:scale-95 transition">
+            Копировать для таблицы
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--border-color)]">
+          <button type="button" id="btn-backup-json"
+            class="py-2 px-2.5 rounded-xl bg-[var(--green-soft)] text-[var(--green-main)] text-[11px] font-bold active:scale-95 transition">
+            Сохранить бэкап
+          </button>
+          <button type="button" id="btn-restore-json"
+            class="py-2 px-2.5 rounded-xl bg-[var(--bg-card-sub)] border border-[var(--border-color)] text-[var(--text-muted)] text-[11px] font-semibold active:scale-95 transition">
+            Восстановить бэкап
+          </button>
+          <input type="file" id="restore-json-input" accept=".json,application/json" class="hidden">
+        </div>
+
+        <!-- Автосинхронизация с Google Таблицей -->
+        <div class="sub-card p-3 space-y-2 border-t border-[var(--border-color)]">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[var(--accent)]">Автодубль в Google Таблицу</span>
+            <span id="gsync-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-card)] text-[var(--text-muted)] border border-[var(--border-color)]">
+              Не подключено
+            </span>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)]">
+            Каждая новая, изменённая или удалённая смена будет автоматически дублироваться на отдельный лист <strong>BCM_App</strong>.
+          </p>
+          <input type="text" id="gsync-url-input" placeholder="Вставьте ссылку Apps Script (https://script.google.com/.../exec)">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-save-gsync-url"
+              class="py-2 px-2.5 rounded-xl bg-blue-600 text-white text-[11px] font-bold active:scale-95 transition">
+              Сохранить ссылку
+            </button>
+            <button type="button" id="btn-sync-all-gsheet"
+              class="py-2 px-2.5 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-bold active:scale-95 transition">
+              Выгрузить все смены
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Заголовок списка смен за выбранный период -->
+      <div class="flex items-center justify-between px-1">
+        <h3 id="history-period-title" class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Смены за период</h3>
+        <span id="history-count-badge" class="text-xs font-semibold text-[var(--text-muted)]">0 смен</span>
+      </div>
+
+      <div id="history-shifts-list" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Нижняя навигация (3 вкладки) -->
+  <nav class="tab-bar fixed bottom-0 left-0 right-0 z-30">
+    <div class="max-w-lg mx-auto grid grid-cols-3 px-2 pt-1.5 pb-1">
+      <button type="button" data-tab="summary" class="nav-tab flex flex-col items-center justify-center py-1.5 text-[var(--accent)] font-bold">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18"></path>
+        </svg>
+        <span class="text-[11px]">Сводка</span>
+      </button>
+
+      <button type="button" data-tab="add" class="nav-tab flex flex-col items-center justify-center py-1.5 text-[var(--text-muted)] font-medium">
+        <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </div>
+        <span class="text-[11px]">+ Смена</span>
+      </button>
+
+      <button type="button" data-tab="history" class="nav-tab flex flex-col items-center justify-center py-1.5 text-[var(--text-muted)] font-medium">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+          <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+          <path d="M9 12h6M9 16h4"></path>
+        </svg>
+        <span class="text-[11px]">История и итоги</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Модальное окно сверки недели -->
+  <div id="reconcile-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="card w-full max-w-md p-5 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Сверка выплаты BCM</h3>
+          <p id="rec-modal-period" class="text-xs text-[var(--text-muted)] mt-0.5">Неделя</p>
+        </div>
+        <button type="button" id="btn-close-rec-modal" class="text-[var(--text-muted)] p-1 text-lg leading-none">&times;</button>
+      </div>
+
+      <div class="sub-card p-3 space-y-1 text-xs">
+        <div class="flex justify-between">
+          <span class="text-[var(--text-muted)]">Расчёт по сменам (BCM):</span>
+          <strong id="rec-expected-amount" class="text-[var(--accent)]">$0.00</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[var(--text-muted)]">Дата выплаты (четверг):</span>
+          <strong id="rec-thursday-date">—</strong>
+        </div>
+      </div>
+
+      <div>
+        <label for="rec-actual-input" class="block text-xs font-semibold text-[var(--text-muted)] mb-1">
+          Фактически пришло от BCM ($)
+        </label>
+        <input type="number" id="rec-actual-input" inputmode="decimal" step="0.01" placeholder="Введите сумму из чека / Zelle">
+      </div>
+
+      <div>
+        <label for="rec-note-input" class="block text-xs font-semibold text-[var(--text-muted)] mb-1">
+          Комментарий (необязательно)
+        </label>
+        <input type="text" id="rec-note-input" placeholder="Например: всё сошлось / недоплатили $15">
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" id="btn-clear-rec" class="px-3.5 py-2.5 rounded-xl bg-[var(--bg-card-sub)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-muted)]">
+          Сбросить
+        </button>
+        <button type="button" id="btn-save-rec" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+          Сохранить сверку
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно импорта строк из Google Таблицы -->
+  <div id="paste-import-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="card w-full max-w-md p-5 space-y-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Вставка из Google Таблицы</h3>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">Скопируйте строки из таблицы и вставьте ниже</p>
+        </div>
+        <button type="button" id="btn-close-paste-modal" class="text-[var(--text-muted)] p-1 text-lg leading-none">&times;</button>
+      </div>
+
+      <textarea id="paste-import-textarea" rows="6" placeholder="09/28/2026	22	7.25	..."></textarea>
+
+      <div class="flex gap-2">
+        <button type="button" id="btn-restore-gsheet" class="px-3 py-2.5 rounded-xl bg-[var(--bg-card-sub)] border border-[var(--border-color)] text-xs font-semibold text-[var(--text-muted)]">
+          Вернуть исходные 31
+        </button>
+        <button type="button" id="btn-run-paste-import" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+          Импортировать строки
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно подтверждения удаления -->
+  <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-5 space-y-4">
+      <h3 class="text-base font-extrabold">Удалить смену?</h3>
+      <p class="text-xs text-[var(--text-muted)]">Запись будет удалена без возможности восстановления.</p>
+      <div class="flex gap-2">
+        <button type="button" id="btn-cancel-delete" class="flex-1 py-2.5 rounded-xl bg-[var(--bg-card-sub)] border border-[var(--border-color)] text-xs font-semibold">
+          Отмена
+        </button>
+        <button type="button" id="btn-confirm-delete" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">
+          Удалить
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-text" class="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-semibold shadow-lg border border-gray-700">
+      Сохранено
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        SHIFTS: 'bcm_shifts_v8',
+        SETTINGS: 'bcm_settings_v8',
+        RECONCILE: 'bcm_reconcile_v8',
+        THEME: 'bcm_theme_v8'
+      };
+
+      const MILE_RATE_DEFAULT = 0.15;
+
+      const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+      const MONTHS_FULL = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+      const DAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+      const INITIAL_GSHEET_SHIFTS = [
+        { id: 'gs_2026-09-28', date: '2026-09-28', rate: 22, hours: 7.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-09-29', date: '2026-09-29', rate: 22, hours: 3,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-02', date: '2026-10-02', rate: 20, hours: 8,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-03', date: '2026-10-03', rate: 20, hours: 5.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-10', date: '2026-10-10', rate: 20, hours: 17,   miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-26', date: '2026-10-26', rate: 20, hours: 5.75, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-27', date: '2026-10-27', rate: 22, hours: 5,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-28', date: '2026-10-28', rate: 20, hours: 3.75, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-29', date: '2026-10-29', rate: 20, hours: 9,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-30', date: '2026-10-30', rate: 22, hours: 9.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-10-31', date: '2026-10-31', rate: 22, hours: 10.25,miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-01', date: '2026-11-01', rate: 20, hours: 12,   miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-03', date: '2026-11-03', rate: 20, hours: 5.5,  miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-06', date: '2026-11-06', rate: 22, hours: 8.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-13', date: '2026-11-13', rate: 21, hours: 7,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-14', date: '2026-11-14', rate: 19, hours: 6,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-15', date: '2026-11-15', rate: 21, hours: 3,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-18', date: '2026-11-18', rate: 21, hours: 9,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-19', date: '2026-11-19', rate: 21, hours: 7.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-20', date: '2026-11-20', rate: 20, hours: 3,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-24', date: '2026-11-24', rate: 20, hours: 17,   miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-25', date: '2026-11-25', rate: 20, hours: 5.5,  miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-27', date: '2026-11-27', rate: 20, hours: 7.5,  miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-28', date: '2026-11-28', rate: 20, hours: 5,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-29', date: '2026-11-29', rate: 20, hours: 5,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-11-30', date: '2026-11-30', rate: 22, hours: 4.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-12-01', date: '2026-12-01', rate: 22, hours: 12.25,miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-12-02', date: '2026-12-02', rate: 20, hours: 3,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-12-04', date: '2026-12-04', rate: 19, hours: 6,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-12-05', date: '2026-12-05', rate: 21, hours: 3,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
+        { id: 'gs_2026-12-06', date: '2026-12-06', rate: 21, hours: 3.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' }
+      ];
+
+      let state = {
+        shifts: [],
+        settings: { mileRate: MILE_RATE_DEFAULT, googleScriptUrl: '' },
+        reconciliations: {},
+        activeTab: 'summary',
+        calendarYear: new Date().getFullYear(),
+        calendarMonth: new Date().getMonth(),
+        selectedCalendarYMD: null,
+        summaryPeriod: 'this_month',
+        summaryCustomFrom: '',
+        summaryCustomTo: '',
+        pendingDeleteId: null,
+        reconcileTargetMondayYMD: null
+      };
+
+      function toYMD(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseYMD(ymd) {
+        const [y, m, d] = ymd.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateObj, days) {
+        const copy = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        copy.setDate(copy.getDate() + days);
+        return copy;
+      }
+
+      function getWeekBounds(dateObj) {
+        const day = dateObj.getDay();
+        const diffToMonday = day === 0 ? -6 : 1 - day;
+        const monday = addDays(dateObj, diffToMonday);
+        const sunday = addDays(monday, 6);
+        const payoutThursday = addDays(sunday, 4);
+        return {
+          monday,
+          sunday,
+          payoutThursday,
+          mondayYMD: toYMD(monday),
+          sundayYMD: toYMD(sunday),
+          thursdayYMD: toYMD(payoutThursday)
+        };
+      }
+
+      function formatShortDate(dateObj) {
+        return `${dateObj.getDate()} ${MONTHS_SHORT[dateObj.getMonth()]}`;
+      }
+
+      function formatWeekRange(bounds) {
+        return `${formatShortDate(bounds.monday)} – ${formatShortDate(bounds.sunday)}`;
+      }
+
+      function formatMoney(val) {
+        const num = Number(val) || 0;
+        return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatHours(h) {
+        const num = Number(h) || 0;
+        const clean = Number(num.toFixed(2));
+        return `${clean} ч`;
+      }
+
+      function formatHoursCompact(h) {
+        const num = Number(h) || 0;
+        return `${Number(num.toFixed(2))}ч`;
+      }
+
+      function calculateShift(shift) {
+        const hours = Number(shift.hours) || 0;
+        const rate = Number(shift.rate) || 20;
+        const miles = Number(shift.miles) || 0;
+        const mileRate = Number(state.settings.mileRate) || MILE_RATE_DEFAULT;
+
+        const basePay = hours * rate;
+        const milesPay = miles > 0 ? (miles * mileRate) : 0;
+        const tipsCard = (Number(shift.tipsCard) || 0) * 0.8;
+        const services = (Number(shift.services) || 0) * 0.8;
+        const bcmTotal = basePay + milesPay + tipsCard + services;
+
+        const tipsCash = Number(shift.tipsCash) || 0;
+        const extraCash = Number(shift.extraCash) || 0;
+        const cashTotal = tipsCash + extraCash;
+
+        const grandTotal = bcmTotal + cashTotal;
+
+        return {
+          hours,
+          rate,
+          miles,
+          basePay,
+          milesPay,
+          tipsCard,
+          services,
+          bcmTotal,
+          tipsCash,
+          extraCash,
+          cashTotal,
+          grandTotal
+        };
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2300);
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+        const initialTheme = saved || 'dark';
+        applyTheme(initialTheme);
+      }
+
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+        document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+        localStorage.setItem(STORAGE_KEYS.THEME, mode);
+      }
+
+      function loadState() {
+        try {
+          const rawShifts = localStorage.getItem(STORAGE_KEYS.SHIFTS);
+          if (rawShifts === null) {
+            state.shifts = INITIAL_GSHEET_SHIFTS.slice();
+            saveShifts();
+          } else {
+            const parsed = JSON.parse(rawShifts);
+            state.shifts = Array.isArray(parsed) ? parsed : INITIAL_GSHEET_SHIFTS.slice();
+          }
+        } catch (e) {
+          state.shifts = INITIAL_GSHEET_SHIFTS.slice();
+        }
+
+        try {
+          const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+          if (rawSettings) {
+            const parsed = JSON.parse(rawSettings);
+            if (typeof parsed.mileRate === 'number' && parsed.mileRate >= 0) {
+              state.settings.mileRate = parsed.mileRate;
+            }
+            if (typeof parsed.googleScriptUrl === 'string') {
+              state.settings.googleScriptUrl = parsed.googleScriptUrl;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const rawRec = localStorage.getItem(STORAGE_KEYS.RECONCILE);
+          if (rawRec) {
+            state.reconciliations = JSON.parse(rawRec) || {};
+          }
+        } catch (e) {
+          state.reconciliations = {};
+        }
+      }
+
+      function saveShifts() {
+        localStorage.setItem(STORAGE_KEYS.SHIFTS, JSON.stringify(state.shifts));
+      }
+
+      function saveSettings() {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      }
+
+      function saveReconciliations() {
+        localStorage.setItem(STORAGE_KEYS.RECONCILE, JSON.stringify(state.reconciliations));
+      }
+
+      function updateGoogleSyncBadge() {
+        const badge = document.getElementById('gsync-status-badge');
+        const input = document.getElementById('gsync-url-input');
+        if (!badge || !input) return;
+        const url = (state.settings.googleScriptUrl || '').trim();
+        input.value = url;
+        if (url) {
+          badge.textContent = 'Подключено ✓';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--green-soft)] text-[var(--green-main)]';
+        } else {
+          badge.textContent = 'Не подключено';
+          badge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-card)] text-[var(--text-muted)] border border-[var(--border-color)]';
+        }
+      }
+
+      function syncShiftToGoogleSheet(shift, action = 'upsert') {
+        const url = (state.settings.googleScriptUrl || '').trim();
+        if (!url) return;
+
+        const c = calculateShift(shift);
+        const payload = {
+          action,
+          id: shift.id,
+          date: shift.date,
+          rate: c.rate,
+          hours: c.hours,
+          miles: c.miles,
+          tipsCard: Number(c.tipsCard.toFixed(2)),
+          services: Number(c.services.toFixed(2)),
+          bcmTotal: Number(c.bcmTotal.toFixed(2)),
+          tipsCash: c.tipsCash,
+          extraCash: c.extraCash,
+          cashTotal: Number(c.cashTotal.toFixed(2)),
+          grandTotal: Number(c.grandTotal.toFixed(2)),
+          note: shift.note || ''
+        };
+
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }
+
+      function syncAllShiftsToGoogleSheet() {
+        const url = (state.settings.googleScriptUrl || '').trim();
+        if (!url) {
+          showToast('Сначала вставьте и сохраните ссылку');
+          return;
+        }
+        const mapped = state.shifts.map(s => {
+          const c = calculateShift(s);
+          return {
+            id: s.id,
+            date: s.date,
+            rate: c.rate,
+            hours: c.hours,
+            miles: c.miles,
+            tipsCard: Number(c.tipsCard.toFixed(2)),
+            services: Number(c.services.toFixed(2)),
+            bcmTotal: Number(c.bcmTotal.toFixed(2)),
+            tipsCash: c.tipsCash,
+            extraCash: c.extraCash,
+            cashTotal: Number(c.cashTotal.toFixed(2)),
+            grandTotal: Number(c.grandTotal.toFixed(2)),
+            note: s.note || ''
+          };
+        });
+
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync_all', shifts: mapped })
+        })
+          .then(() => showToast(`Отправлено в таблицу: ${mapped.length} смен`))
+          .catch(() => showToast('Ошибка отправки в таблицу'));
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.getElementById('screen-summary').classList.toggle('hidden', tabName !== 'summary');
+        document.getElementById('screen-add').classList.toggle('hidden', tabName !== 'add');
+        document.getElementById('screen-history').classList.toggle('hidden', tabName !== 'history');
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const isCurrent = btn.dataset.tab === tabName;
+          btn.classList.toggle('text-[var(--accent)]', isCurrent);
+          btn.classList.toggle('font-bold', isCurrent);
+          btn.classList.toggle('text-[var(--text-muted)]', !isCurrent);
+          btn.classList.toggle('font-medium', !isCurrent);
+        });
+
+        if (tabName === 'summary') renderSummary();
+        if (tabName === 'history') renderHistoryAndTotals();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function filterShiftsByPeriod(periodType, customFrom, customTo) {
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth();
+
+        if (periodType === 'this_month') {
+          const start = toYMD(new Date(curYear, curMonth, 1));
+          const end = toYMD(new Date(curYear, curMonth + 1, 0));
+          return {
+            shifts: state.shifts.filter(s => s.date >= start && s.date <= end),
+            label: `Этот месяц (${MONTHS_FULL[curMonth]} ${curYear})`
+          };
+        }
+
+        if (periodType === 'last_month') {
+          const prevDate = new Date(curYear, curMonth - 1, 1);
+          const pYear = prevDate.getFullYear();
+          const pMonth = prevDate.getMonth();
+          const start = toYMD(new Date(pYear, pMonth, 1));
+          const end = toYMD(new Date(pYear, pMonth + 1, 0));
+          return {
+            shifts: state.shifts.filter(s => s.date >= start && s.date <= end),
+            label: `Прошлый месяц (${MONTHS_FULL[pMonth]} ${pYear})`
+          };
+        }
+
+        if (periodType === 'custom') {
+          const from = customFrom || '0000-01-01';
+          const to = customTo || '9999-12-31';
+          const fromLabel = customFrom ? formatShortDate(parseYMD(customFrom)) : 'начала';
+          const toLabel = customTo ? formatShortDate(parseYMD(customTo)) : 'сегодня';
+          return {
+            shifts: state.shifts.filter(s => s.date >= from && s.date <= to),
+            label: `Свой период (${fromLabel} – ${toLabel})`
+          };
+        }
+
+        return {
+          shifts: state.shifts.slice(),
+          label: 'За всё время'
+        };
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function createShiftRowHTML(shift, showActions) {
+        const calc = calculateShift(shift);
+        const d = parseYMD(shift.date);
+        const jsDay = d.getDay();
+        const ruDay = DAYS_SHORT[jsDay === 0 ? 6 : jsDay - 1];
+        const dateStr = `${ruDay}, ${formatShortDate(d)} ${d.getFullYear()}`;
+
+        const metaParts = [`${formatHours(calc.hours)} × $${calc.rate}/ч`];
+        if (calc.miles > 0) metaParts.push(`${calc.miles} mi (+$${calc.milesPay.toFixed(2)})`);
+
+        const badges = [];
+        if (calc.services > 0) {
+          badges.push(`<span class="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">Services: $${calc.services.toFixed(2)}</span>`);
+        }
+        if (calc.tipsCard > 0) {
+          badges.push(`<span class="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">TIPS в компанию: $${calc.tipsCard.toFixed(2)}</span>`);
+        }
+        if (calc.tipsCash > 0) {
+          badges.push(`<span class="px-2 py-0.5 rounded-md bg-[var(--green-soft)] text-[var(--green-main)] font-semibold">Чай на руки: $${calc.tipsCash.toFixed(2)}</span>`);
+        }
+        if (calc.extraCash > 0) {
+          badges.push(`<span class="px-2 py-0.5 rounded-md bg-[var(--green-soft)] text-[var(--green-main)] font-semibold">Экстра кэш: $${calc.extraCash.toFixed(2)}</span>`);
+        }
+
+        return `
+          <div class="sub-card p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-bold">${dateStr}</div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5">${metaParts.join(' • ')}</div>
+                ${shift.note ? `<div class="text-[11px] text-[var(--text-muted)] italic mt-0.5 truncate">${escapeHTML(shift.note)}</div>` : ''}
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold text-[var(--accent)]">BCM: ${formatMoney(calc.bcmTotal)}</div>
+                ${calc.cashTotal > 0 ? `<div class="text-[11px] font-bold text-[var(--green-main)]">Нал: +${formatMoney(calc.cashTotal)}</div>` : ''}
+              </div>
+            </div>
+            ${badges.length ? `<div class="flex flex-wrap gap-1.5 text-[10px] pt-0.5">${badges.join('')}</div>` : ''}
+            ${showActions ? `
+              <div class="flex items-center justify-end gap-2 pt-1.5 border-t border-[var(--border-color)]">
+                <button type="button" data-edit-id="${shift.id}" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  Изменить
+                </button>
+                <button type="button" data-del-id="${shift.id}" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[var(--red-soft)] text-[var(--red-main)]">
+                  Удалить
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderHeatmapCalendar() {
+        const year = state.calendarYear;
+        const month = state.calendarMonth;
+        document.getElementById('cal-month-label').textContent = `${MONTHS_FULL[month]} ${year}`;
+
+        const firstDayOfMonth = new Date(year, month, 1);
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+
+        const dayTotals = {};
+        state.shifts.forEach(s => {
+          const [sy, sm] = s.date.split('-').map(Number);
+          if (sy === year && sm === month + 1) {
+            if (!dayTotals[s.date]) {
+              dayTotals[s.date] = { hours: 0, bcm: 0, cash: 0, count: 0 };
+            }
+            const c = calculateShift(s);
+            dayTotals[s.date].hours += c.hours;
+            dayTotals[s.date].bcm += c.bcmTotal;
+            dayTotals[s.date].cash += c.cashTotal;
+            dayTotals[s.date].count += 1;
+          }
+        });
+
+        const todayYMD = toYMD(new Date());
+        const gridEl = document.getElementById('heatmap-calendar-grid');
+        let html = '';
+
+        for (let i = 0; i < startOffset; i++) {
+          html += `<div class="h-11 rounded-xl"></div>`;
+        }
+
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const ymd = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+          const info = dayTotals[ymd];
+          const isToday = ymd === todayYMD;
+          const isSelected = ymd === state.selectedCalendarYMD;
+
+          let cellClasses = 'bg-[var(--bg-card-sub)] border-[var(--border-color)] text-[var(--text-muted)]';
+          let subText = '—';
+
+          if (info && info.hours > 0) {
+            subText = formatHoursCompact(info.hours);
+            if (info.hours <= 5) {
+              cellClasses = 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400';
+            } else if (info.hours <= 8) {
+              cellClasses = 'bg-amber-400/20 border-amber-400/60 text-amber-300';
+            } else {
+              cellClasses = 'bg-rose-500/25 border-rose-500/60 text-rose-300';
+            }
+          }
+
+          if (isToday) {
+            cellClasses += ' ring-2 ring-blue-500';
+          }
+          if (isSelected) {
+            cellClasses += ' ring-2 ring-white/80';
+          }
+
+          html += `
+            <button type="button" data-cal-ymd="${ymd}"
+              class="h-11 rounded-xl border flex flex-col items-center justify-center p-1 transition active:scale-95 ${cellClasses}">
+              <span class="text-[11px] font-bold leading-none">${dayNum}</span>
+              <span class="text-[9px] font-semibold mt-1 leading-none opacity-90">${subText}</span>
+            </button>
+          `;
+        }
+
+        gridEl.innerHTML = html;
+
+        gridEl.querySelectorAll('[data-cal-ymd]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ymd = btn.dataset.calYmd;
+            state.selectedCalendarYMD = ymd;
+            renderHeatmapCalendar();
+
+            const detailEl = document.getElementById('cal-day-detail');
+            const info = dayTotals[ymd];
+            const dObj = parseYMD(ymd);
+            const labelDate = `${dObj.getDate()} ${MONTHS_SHORT[dObj.getMonth()]} ${dObj.getFullYear()}`;
+
+            detailEl.classList.remove('hidden');
+            if (!info || info.hours === 0) {
+              detailEl.innerHTML = `
+                <span class="font-semibold">${labelDate}: Выходной</span>
+                <button type="button" data-add-on-date="${ymd}" class="px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-bold">
+                  + Добавить смену
+                </button>
+              `;
+              detailEl.querySelector('[data-add-on-date]').addEventListener('click', () => {
+                resetShiftForm();
+                document.getElementById('f-date').value = ymd;
+                updateFormPreview();
+                switchTab('add');
+              });
+            } else {
+              detailEl.innerHTML = `
+                <div>
+                  <div class="font-bold">${labelDate} • ${formatHours(info.hours)}</div>
+                  <div class="text-[11px] text-[var(--text-muted)]">BCM: <strong class="text-[var(--accent)]">${formatMoney(info.bcm)}</strong> • Нал: <strong class="text-[var(--green-main)]">${formatMoney(info.cash)}</strong></div>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-1 rounded-lg bg-[var(--bg-card)] border border-[var(--border-color)]">
+                  ${info.count} см.
+                </span>
+              `;
+            }
+          });
+        });
+      }
+
+      function renderSummary() {
+        const now = new Date();
+        const cw = getWeekBounds(now);
+
+        const cwShifts = state.shifts
+          .filter(s => s.date >= cw.mondayYMD && s.date <= cw.sundayYMD)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        let cwBcm = 0, cwCash = 0, cwGrand = 0, cwHours = 0, cwMiles = 0, cwTipsCard = 0, cwServices = 0;
+        cwShifts.forEach(s => {
+          const c = calculateShift(s);
+          cwBcm += c.bcmTotal;
+          cwCash += c.cashTotal;
+          cwGrand += c.grandTotal;
+          cwHours += c.hours;
+          cwMiles += c.miles;
+          cwTipsCard += c.tipsCard;
+          cwServices += c.services;
+        });
+
+        document.getElementById('cw-range').textContent = formatWeekRange(cw);
+        document.getElementById('cw-thursday').textContent = `Ближайший четверг выплаты: ${formatShortDate(cw.payoutThursday)}`;
+        document.getElementById('cw-bcm-payout').textContent = formatMoney(cwBcm);
+        document.getElementById('cw-cash-total').textContent = formatMoney(cwCash);
+        document.getElementById('cw-grand-total').textContent = formatMoney(cwGrand);
+
+        document.getElementById('cw-hours-miles').textContent = cwMiles > 0 ? `${formatHours(cwHours)} • ${cwMiles} mi` : `${formatHours(cwHours)}`;
+        document.getElementById('cw-tips-comm').textContent = `TIPS карта: $${cwTipsCard.toFixed(0)} • Services: $${cwServices.toFixed(0)}`;
+        document.getElementById('cw-shifts-toggle-label').textContent = `Смены текущей недели (${cwShifts.length})`;
+
+        const cwListEl = document.getElementById('cw-shifts-list');
+        cwListEl.innerHTML = cwShifts.length
+          ? cwShifts.map(s => createShiftRowHTML(s, false)).join('')
+          : `<p class="text-xs text-[var(--text-muted)] py-1">На этой неделе смен пока нет. Нажмите «+ Смена», чтобы добавить.</p>`;
+
+        renderHeatmapCalendar();
+      }
+
+      function renderLastWeekCard() {
+        const now = new Date();
+        const cw = getWeekBounds(now);
+        const lw = getWeekBounds(addDays(cw.monday, -7));
+
+        const lwShifts = state.shifts
+          .filter(s => s.date >= lw.mondayYMD && s.date <= lw.sundayYMD)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        let lwBcm = 0, lwCash = 0, lwHours = 0, lwServices = 0, lwTipsCard = 0;
+        lwShifts.forEach(s => {
+          const c = calculateShift(s);
+          lwBcm += c.bcmTotal;
+          lwCash += c.cashTotal;
+          lwHours += c.hours;
+          lwServices += c.services;
+          lwTipsCard += c.tipsCard;
+        });
+
+        document.getElementById('lw-range').textContent = formatWeekRange(lw);
+        document.getElementById('lw-thursday').textContent = `Выплата от BCM: четверг, ${formatShortDate(lw.payoutThursday)}`;
+        document.getElementById('lw-bcm-payout').textContent = formatMoney(lwBcm);
+        document.getElementById('lw-cash-total').textContent = formatMoney(lwCash);
+        document.getElementById('lw-hours-shifts').textContent = `${formatHours(lwHours)} / ${lwShifts.length}`;
+        document.getElementById('lw-services-sum').textContent = formatMoney(lwServices);
+        document.getElementById('lw-tipscard-sum').textContent = formatMoney(lwTipsCard);
+        document.getElementById('lw-cash-detail-sum').textContent = formatMoney(lwCash);
+        document.getElementById('lw-shifts-toggle-label').textContent = `Смены прошлой недели (${lwShifts.length})`;
+
+        const lwListEl = document.getElementById('lw-shifts-list');
+        lwListEl.innerHTML = lwShifts.length
+          ? lwShifts.map(s => createShiftRowHTML(s, false)).join('')
+          : `<p class="text-xs text-[var(--text-muted)] py-1">За прошлую неделю смен нет</p>`;
+
+        const rec = state.reconciliations[lw.mondayYMD];
+        const statusBadge = document.getElementById('lw-status-badge');
+        const recResultBox = document.getElementById('lw-reconcile-result');
+
+        if (rec && typeof rec.actual === 'number') {
+          const diff = rec.actual - lwBcm;
+          recResultBox.classList.remove('hidden');
+          if (Math.abs(diff) < 0.01) {
+            statusBadge.textContent = 'Сверено ✓';
+            statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--green-soft)] text-[var(--green-main)]';
+            recResultBox.innerHTML = `
+              <div class="flex justify-between font-semibold text-[var(--green-main)]">
+                <span>Фактически получено от BCM:</span>
+                <span>${formatMoney(rec.actual)} (совпадает до цента)</span>
+              </div>
+              ${rec.note ? `<div class="text-[var(--text-muted)]">${escapeHTML(rec.note)}</div>` : ''}
+            `;
+          } else {
+            const sign = diff > 0 ? '+' : '';
+            statusBadge.textContent = `Расхождение ${sign}${formatMoney(diff)}`;
+            statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--red-soft)] text-[var(--red-main)]';
+            recResultBox.innerHTML = `
+              <div class="flex justify-between font-semibold">
+                <span>Факт от BCM: ${formatMoney(rec.actual)}</span>
+                <span class="${diff > 0 ? 'text-[var(--green-main)]' : 'text-[var(--red-main)]'}">Разница: ${sign}${formatMoney(diff)}</span>
+              </div>
+              ${rec.note ? `<div class="text-[var(--text-muted)]">${escapeHTML(rec.note)}</div>` : ''}
+            `;
+          }
+        } else {
+          statusBadge.textContent = 'Ожидает сверки';
+          statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--amber-soft)] text-[var(--amber-main)]';
+          recResultBox.classList.add('hidden');
+        }
+      }
+
+      function renderTotalsBlock() {
+        const { shifts, label } = filterShiftsByPeriod(
+          state.summaryPeriod,
+          state.summaryCustomFrom,
+          state.summaryCustomTo
+        );
+
+        document.getElementById('totals-period-heading').textContent = `Итоги: ${label}`;
+        document.getElementById('totals-shifts-count').textContent = `${shifts.length} смен`;
+
+        let grand = 0, bcm = 0, cash = 0, hours = 0, baseAndMiles = 0, tipsCash = 0, extraCash = 0, tipsCardAndComm = 0;
+        shifts.forEach(s => {
+          const c = calculateShift(s);
+          grand += c.grandTotal;
+          bcm += c.bcmTotal;
+          cash += c.cashTotal;
+          hours += c.hours;
+          baseAndMiles += (c.basePay + c.milesPay);
+          tipsCash += c.tipsCash;
+          extraCash += c.extraCash;
+          tipsCardAndComm += (c.tipsCard + c.services);
+        });
+
+        const realAvgRate = hours > 0 ? (grand / hours) : 0;
+
+        document.getElementById('tot-grand').textContent = formatMoney(grand);
+        document.getElementById('tot-avg-rate').textContent = `Реал. ставка: ${formatMoney(realAvgRate)}/ч`;
+        document.getElementById('tot-bcm').textContent = formatMoney(bcm);
+        document.getElementById('tot-base-miles').textContent = `База + Мили: $${baseAndMiles.toFixed(0)}`;
+        document.getElementById('tot-cash').textContent = formatMoney(cash);
+        document.getElementById('tot-cash-split').textContent = `Чай: $${tipsCash.toFixed(0)} • Экстра: $${extraCash.toFixed(0)}`;
+        document.getElementById('tot-hours').textContent = formatHours(hours);
+        document.getElementById('tot-tips-comm').textContent = `TIPS карта + Comm: $${tipsCardAndComm.toFixed(0)}`;
+      }
+
+      function renderHistoryAndTotals() {
+        renderLastWeekCard();
+        renderTotalsBlock();
+
+        const { shifts, label } = filterShiftsByPeriod(
+          state.summaryPeriod,
+          state.summaryCustomFrom,
+          state.summaryCustomTo
+        );
+
+        const sorted = shifts.slice().sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('history-period-title').textContent = `Смены: ${label}`;
+        document.getElementById('history-count-badge').textContent = `${sorted.length} смен`;
+
+        const listEl = document.getElementById('history-shifts-list');
+        if (!sorted.length) {
+          listEl.innerHTML = `<div class="card p-6 text-center text-xs text-[var(--text-muted)]">За выбранный период смен не найдено.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = sorted.map(s => createShiftRowHTML(s, true)).join('');
+
+        listEl.querySelectorAll('[data-edit-id]').forEach(btn => {
+          btn.addEventListener('click', () => startEditShift(btn.dataset.editId));
+        });
+
+        listEl.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.pendingDeleteId = btn.dataset.delId;
+            document.getElementById('delete-modal').classList.remove('hidden');
+          });
+        });
+      }
+
+      function updateFormPreview() {
+        const dateVal = document.getElementById('f-date').value || toYMD(new Date());
+        const bounds = getWeekBounds(parseYMD(dateVal));
+        document.getElementById('form-week-hint').textContent =
+          `Неделя ${formatWeekRange(bounds)} • Выплата Чт ${formatShortDate(bounds.payoutThursday)}`;
+
+        const draft = {
+          hours: parseFloat(document.getElementById('f-hours').value) || 0,
+          rate: parseFloat(document.getElementById('f-rate').value) || 20,
+          miles: parseFloat(document.getElementById('f-miles').value) || 0,
+          tipsCard: parseFloat(document.getElementById('f-tips-card').value) || 0,
+          services: parseFloat(document.getElementById('f-services').value) || 0,
+          tipsCash: parseFloat(document.getElementById('f-tips-cash').value) || 0,
+          extraCash: parseFloat(document.getElementById('f-extra-cash').value) || 0
+        };
+
+        const calc = calculateShift(draft);
+        document.getElementById('f-miles-calc-hint').textContent = `${calc.miles} mi = ${formatMoney(calc.milesPay)}`;
+        document.getElementById('preview-bcm').textContent = formatMoney(calc.bcmTotal);
+        document.getElementById('preview-cash').textContent = formatMoney(calc.cashTotal);
+        document.getElementById('preview-total').textContent = formatMoney(calc.grandTotal);
+
+        document.querySelectorAll('.rate-preset-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.rate) === draft.rate);
+        });
+      }
+
+      function resetShiftForm() {
+        document.getElementById('edit-shift-id').value = '';
+        document.getElementById('form-title').textContent = 'Новая смена BCM';
+        document.getElementById('btn-submit-shift').textContent = 'Сохранить смену';
+        document.getElementById('btn-cancel-edit').classList.add('hidden');
+
+        document.getElementById('f-date').value = toYMD(new Date());
+        document.getElementById('f-hours').value = '';
+        document.getElementById('f-rate').value = '20';
+        document.getElementById('f-miles').value = '';
+        document.getElementById('f-tips-card').value = '';
+        document.getElementById('f-services').value = '';
+        document.getElementById('f-tips-cash').value = '';
+        document.getElementById('f-extra-cash').value = '';
+        document.getElementById('f-note').value = '';
+        updateFormPreview();
+      }
+
+      function startEditShift(shiftId) {
+        const shift = state.shifts.find(s => s.id === shiftId);
+        if (!shift) return;
+
+        document.getElementById('edit-shift-id').value = shift.id;
+        document.getElementById('form-title').textContent = 'Редактирование смены';
+        document.getElementById('btn-submit-shift').textContent = 'Сохранить изменения';
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+
+        document.getElementById('f-date').value = shift.date;
+        document.getElementById('f-hours').value = shift.hours;
+        document.getElementById('f-rate').value = shift.rate;
+        document.getElementById('f-miles').value = shift.miles || '';
+        document.getElementById('f-tips-card').value = shift.tipsCard || '';
+        document.getElementById('f-services').value = shift.services || '';
+        document.getElementById('f-tips-cash').value = shift.tipsCash || '';
+        document.getElementById('f-extra-cash').value = shift.extraCash || '';
+        document.getElementById('f-note').value = shift.note || '';
+
+        updateFormPreview();
+        switchTab('add');
+      }
+
+      function openReconcileModalForWeek(mondayYMD) {
+        const bounds = getWeekBounds(parseYMD(mondayYMD));
+        state.reconcileTargetMondayYMD = bounds.mondayYMD;
+
+        const weekShifts = state.shifts.filter(s => s.date >= bounds.mondayYMD && s.date <= bounds.sundayYMD);
+        const expectedBcm = weekShifts.reduce((acc, s) => acc + calculateShift(s).bcmTotal, 0);
+
+        document.getElementById('rec-modal-period').textContent = `Неделя ${formatWeekRange(bounds)}`;
+        document.getElementById('rec-expected-amount').textContent = formatMoney(expectedBcm);
+        document.getElementById('rec-thursday-date').textContent =
+          `${formatShortDate(bounds.payoutThursday)} ${bounds.payoutThursday.getFullYear()}`;
+
+        const existing = state.reconciliations[bounds.mondayYMD];
+        document.getElementById('rec-actual-input').value =
+          existing && typeof existing.actual === 'number' ? existing.actual.toFixed(2) : '';
+        document.getElementById('rec-note-input').value = existing && existing.note ? existing.note : '';
+
+        document.getElementById('reconcile-modal').classList.remove('hidden');
+      }
+
+      function exportPeriodCSV() {
+        const { shifts } = filterShiftsByPeriod(
+          state.summaryPeriod,
+          state.summaryCustomFrom,
+          state.summaryCustomTo
+        );
+        if (!shifts.length) {
+          showToast('Нет смен за выбранный период');
+          return;
+        }
+
+        const sorted = shifts.slice().sort((a, b) => a.date.localeCompare(b.date));
+        const headers = ['Date', 'Hours', 'Rate', 'Miles', 'TIPS_Card_100pct', 'Services_Comm_100pct', 'BCM_Payout_Thu', 'TIPS_Cash', 'Extra_Cash', 'Cash_Total', 'Grand_Total', 'Note'];
+        const rows = [headers.join(',')];
+
+        sorted.forEach(s => {
+          const c = calculateShift(s);
+          rows.push([
+            s.date,
+            c.hours,
+            c.rate,
+            c.miles,
+            c.tipsCard.toFixed(2),
+            c.services.toFixed(2),
+            c.bcmTotal.toFixed(2),
+            c.tipsCash.toFixed(2),
+            c.extraCash.toFixed(2),
+            c.cashTotal.toFixed(2),
+            c.grandTotal.toFixed(2),
+            `"${(s.note || '').replace(/"/g, '""')}"`
+          ].join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `BCM_Shifts_${toYMD(new Date())}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('CSV файл скачан');
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function copyPeriodReportText() {
+        const { shifts, label } = filterShiftsByPeriod(
+          state.summaryPeriod,
+          state.summaryCustomFrom,
+          state.summaryCustomTo
+        );
+        if (!shifts.length) {
+          showToast('Нет смен за выбранный период');
+          return;
+        }
+
+        const sorted = shifts.slice().sort((a, b) => a.date.localeCompare(b.date));
+        let sumHours = 0, sumBcm = 0, sumCash = 0;
+        const lines = [`BCM Сверка — ${label}`, '--------------------------------'];
+
+        sorted.forEach(s => {
+          const c = calculateShift(s);
+          sumHours += c.hours;
+          sumBcm += c.bcmTotal;
+          sumCash += c.cashTotal;
+          lines.push(`${s.date}: ${formatHours(c.hours)} × $${c.rate}/ч | BCM: ${formatMoney(c.bcmTotal)} | Нал: ${formatMoney(c.cashTotal)}${s.note ? ` (${s.note})` : ''}`);
+        });
+
+        lines.push('--------------------------------');
+        lines.push(`Всего часов: ${formatHours(sumHours)}`);
+        lines.push(`К выплате от BCM: ${formatMoney(sumBcm)}`);
+        lines.push(`Наличные на руки: ${formatMoney(sumCash)}`);
+        lines.push(`Итого: ${formatMoney(sumBcm + sumCash)}`);
+
+        copyTextToClipboard(lines.join('\n'), 'Текст для сверки скопирован');
+      }
+
+      function copyForGoogleSheets() {
+        const { shifts } = filterShiftsByPeriod(
+          state.summaryPeriod,
+          state.summaryCustomFrom,
+          state.summaryCustomTo
+        );
+        if (!shifts.length) {
+          showToast('Нет смен для копирования');
+          return;
+        }
+        const sorted = shifts.slice().sort((a, b) => a.date.localeCompare(b.date));
+        const header = ['DATE', 'RATE', 'HOURS', 'MILES', 'TIPS_CARD', 'SERVICES', 'BCM_PAYOUT', 'TIPS_CASH', 'EXTRA_CASH', 'NOTE'].join('\t');
+        const rows = sorted.map(s => {
+          const [y, m, d] = s.date.split('-');
+          const usDate = `${m}/${d}/${y}`;
+          const c = calculateShift(s);
+          return [usDate, c.rate, c.hours, c.miles, c.tipsCard, c.services, c.bcmTotal.toFixed(2), c.tipsCash, c.extraCash, s.note || ''].join('\t');
+        });
+        copyTextToClipboard([header, ...rows].join('\n'), 'Скопировано для Google Таблицы');
+      }
+
+      function parseAndImportPastedRows(rawText) {
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let importedCount = 0;
+
+        lines.forEach(line => {
+          const cols = line.split(/\t|;/).map(c => c.trim());
+          if (cols.length < 3) return;
+          const dateRaw = cols[0];
+          let ymd = null;
+
+          if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateRaw)) {
+            const [mm, dd, yyyy] = dateRaw.split('/');
+            ymd = `${yyyy}-${mm}-${dd}`;
+          } else if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) {
+            ymd = dateRaw;
+          }
+          if (!ymd) return;
+
+          const rate = parseFloat(cols[1].replace(/[^0-9.]/g, ''));
+          const hours = parseFloat(cols[2].replace(/[^0-9.]/g, ''));
+          if (!hours || hours <= 0) return;
+
+          const miles = cols[3] ? (parseFloat(cols[3].replace(/[^0-9.]/g, '')) || 0) : 0;
+          const tipsCard = cols[4] ? (parseFloat(cols[4].replace(/[^0-9.]/g, '')) || 0) : 0;
+          const services = cols[5] ? (parseFloat(cols[5].replace(/[^0-9.]/g, '')) || 0) : 0;
+          const tipsCash = cols[7] ? (parseFloat(cols[7].replace(/[^0-9.]/g, '')) || 0) : 0;
+          const extraCash = cols[8] ? (parseFloat(cols[8].replace(/[^0-9.]/g, '')) || 0) : 0;
+
+          const existingIdx = state.shifts.findIndex(s => s.date === ymd);
+          const shiftObj = {
+            id: existingIdx >= 0 ? state.shifts[existingIdx].id : 'imp_' + ymd + '_' + Math.random().toString(36).slice(2, 6),
+            date: ymd,
+            rate: rate || 20,
+            hours,
+            miles,
+            tipsCard,
+            services,
+            tipsCash,
+            extraCash,
+            note: existingIdx >= 0 ? state.shifts[existingIdx].note : ''
+          };
+
+          if (existingIdx >= 0) {
+            state.shifts[existingIdx] = shiftObj;
+          } else {
+            state.shifts.push(shiftObj);
+          }
+          importedCount++;
+        });
+
+        return importedCount;
+      }
+
+      function bindEvents() {
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          applyTheme(isDark ? 'light' : 'dark');
+          renderHeatmapCalendar();
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('btn-quick-add-cw').addEventListener('click', () => {
+          resetShiftForm();
+          switchTab('add');
+        });
+
+        document.getElementById('btn-toggle-lw-shifts').addEventListener('click', () => {
+          const list = document.getElementById('lw-shifts-list');
+          const chev = document.getElementById('lw-chevron');
+          list.classList.toggle('hidden');
+          chev.classList.toggle('rotate-180');
+        });
+
+        document.getElementById('btn-toggle-cw-shifts').addEventListener('click', () => {
+          const list = document.getElementById('cw-shifts-list');
+          const chev = document.getElementById('cw-chevron');
+          list.classList.toggle('hidden');
+          chev.classList.toggle('rotate-180');
+        });
+
+        document.getElementById('btn-cal-prev').addEventListener('click', () => {
+          state.calendarMonth--;
+          if (state.calendarMonth < 0) {
+            state.calendarMonth = 11;
+            state.calendarYear--;
+          }
+          document.getElementById('cal-day-detail').classList.add('hidden');
+          renderHeatmapCalendar();
+        });
+
+        document.getElementById('btn-cal-next').addEventListener('click', () => {
+          state.calendarMonth++;
+          if (state.calendarMonth > 11) {
+            state.calendarMonth = 0;
+            state.calendarYear++;
+          }
+          document.getElementById('cal-day-detail').classList.add('hidden');
+          renderHeatmapCalendar();
+        });
+
+        document.querySelectorAll('.period-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.summaryPeriod = btn.dataset.period;
+            document.querySelectorAll('.period-pill').forEach(b => b.classList.toggle('active', b === btn));
+            document.getElementById('summary-custom-dates').classList.toggle('hidden', state.summaryPeriod !== 'custom');
+            renderHistoryAndTotals();
+          });
+        });
+
+        document.getElementById('sum-date-from').addEventListener('change', e => {
+          state.summaryCustomFrom = e.target.value;
+          renderHistoryAndTotals();
+        });
+
+        document.getElementById('sum-date-to').addEventListener('change', e => {
+          state.summaryCustomTo = e.target.value;
+          renderHistoryAndTotals();
+        });
+
+        document.querySelectorAll('.rate-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('f-rate').value = btn.dataset.rate;
+            updateFormPreview();
+          });
+        });
+
+        ['f-date', 'f-hours', 'f-rate', 'f-miles', 'f-tips-card', 'f-services', 'f-tips-cash', 'f-extra-cash'].forEach(id => {
+          document.getElementById(id).addEventListener('input', updateFormPreview);
+        });
+
+        document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+          resetShiftForm();
+          switchTab('history');
+        });
+
+        document.getElementById('shift-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const date = document.getElementById('f-date').value;
+          const hours = parseFloat(document.getElementById('f-hours').value);
+          const rate = parseFloat(document.getElementById('f-rate').value);
+
+          if (!date) {
+            showToast('Укажите дату смены');
+            return;
+          }
+          if (!hours || hours <= 0) {
+            showToast('Введите количество часов больше 0');
+            return;
+          }
+          if (isNaN(rate) || rate < 0) {
+            showToast('Проверьте часовую ставку');
+            return;
+          }
+
+          const editId = document.getElementById('edit-shift-id').value;
+          const shiftData = {
+            id: editId || ('sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+            date,
+            hours,
+            rate,
+            miles: parseFloat(document.getElementById('f-miles').value) || 0,
+            tipsCard: parseFloat(document.getElementById('f-tips-card').value) || 0,
+            services: parseFloat(document.getElementById('f-services').value) || 0,
+            tipsCash: parseFloat(document.getElementById('f-tips-cash').value) || 0,
+            extraCash: parseFloat(document.getElementById('f-extra-cash').value) || 0,
+            note: document.getElementById('f-note').value.trim()
+          };
+
+          if (editId) {
+            const idx = state.shifts.findIndex(s => s.id === editId);
+            if (idx !== -1) state.shifts[idx] = shiftData;
+            showToast('Смена обновлена');
+          } else {
+            state.shifts.push(shiftData);
+            showToast('Смена добавлена');
+          }
+
+          saveShifts();
+          syncShiftToGoogleSheet(shiftData, 'upsert');
+          resetShiftForm();
+          switchTab('summary');
+        });
+
+        document.getElementById('btn-open-reconcile').addEventListener('click', () => {
+          const cw = getWeekBounds(new Date());
+          const lw = getWeekBounds(addDays(cw.monday, -7));
+          openReconcileModalForWeek(lw.mondayYMD);
+        });
+
+        document.getElementById('btn-close-rec-modal').addEventListener('click', () => {
+          document.getElementById('reconcile-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-save-rec').addEventListener('click', () => {
+          const actualVal = parseFloat(document.getElementById('rec-actual-input').value);
+          if (isNaN(actualVal) || actualVal < 0) {
+            showToast('Введите фактическую сумму от BCM');
+            return;
+          }
+          const key = state.reconcileTargetMondayYMD;
+          state.reconciliations[key] = {
+            actual: actualVal,
+            note: document.getElementById('rec-note-input').value.trim(),
+            updatedAt: new Date().toISOString()
+          };
+          saveReconciliations();
+          document.getElementById('reconcile-modal').classList.add('hidden');
+          renderHistoryAndTotals();
+          showToast('Сверка сохранена');
+        });
+
+        document.getElementById('btn-clear-rec').addEventListener('click', () => {
+          const key = state.reconcileTargetMondayYMD;
+          delete state.reconciliations[key];
+          saveReconciliations();
+          document.getElementById('reconcile-modal').classList.add('hidden');
+          renderHistoryAndTotals();
+          showToast('Сверка сброшена');
+        });
+
+        document.getElementById('btn-export-csv').addEventListener('click', exportPeriodCSV);
+        document.getElementById('btn-copy-report').addEventListener('click', copyPeriodReportText);
+        document.getElementById('btn-copy-for-sheets').addEventListener('click', copyForGoogleSheets);
+
+        document.getElementById('btn-open-paste-import').addEventListener('click', () => {
+          document.getElementById('paste-import-textarea').value = '';
+          document.getElementById('paste-import-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-close-paste-modal').addEventListener('click', () => {
+          document.getElementById('paste-import-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-run-paste-import').addEventListener('click', () => {
+          const text = document.getElementById('paste-import-textarea').value;
+          const count = parseAndImportPastedRows(text);
+          if (count > 0) {
+            saveShifts();
+            document.getElementById('paste-import-modal').classList.add('hidden');
+            renderHistoryAndTotals();
+            renderSummary();
+            showToast(`Импортировано смен: ${count}`);
+          } else {
+            showToast('Не удалось распознать строки');
+          }
+        });
+
+        document.getElementById('btn-restore-gsheet').addEventListener('click', () => {
+          state.shifts = INITIAL_GSHEET_SHIFTS.slice();
+          saveShifts();
+          document.getElementById('paste-import-modal').classList.add('hidden');
+          renderHistoryAndTotals();
+          renderSummary();
+          showToast('Восстановлены 31 смена');
+        });
+
+        document.getElementById('btn-backup-json').addEventListener('click', () => {
+          const payload = {
+            app: 'BCM_Shifts_Backup',
+            exportedAt: new Date().toISOString(),
+            settings: state.settings,
+            reconciliations: state.reconciliations,
+            shifts: state.shifts
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `BCM_Backup_${toYMD(new Date())}.json`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          showToast('Резервная копия сохранена');
+        });
+
+        document.getElementById('btn-restore-json').addEventListener('click', () => {
+          document.getElementById('restore-json-input').click();
+        });
+
+        document.getElementById('restore-json-input').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (Array.isArray(parsed.shifts)) {
+                state.shifts = parsed.shifts;
+                if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+                if (parsed.reconciliations) state.reconciliations = parsed.reconciliations;
+                saveShifts();
+                saveSettings();
+                saveReconciliations();
+                updateGoogleSyncBadge();
+                renderHistoryAndTotals();
+                renderSummary();
+                showToast(`Восстановлено смен: ${state.shifts.length}`);
+              } else {
+                showToast('Неверный формат файла бэкапа');
+              }
+            } catch (err) {
+              showToast('Ошибка чтения файла бэкапа');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+          state.pendingDeleteId = null;
+          document.getElementById('delete-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+          if (state.pendingDeleteId) {
+            const deletedShift = state.shifts.find(s => s.id === state.pendingDeleteId);
+            state.shifts = state.shifts.filter(s => s.id !== state.pendingDeleteId);
+            saveShifts();
+            if (deletedShift) syncShiftToGoogleSheet(deletedShift, 'delete');
+            state.pendingDeleteId = null;
+            renderHistoryAndTotals();
+            renderSummary();
+            showToast('Смена удалена');
+          }
+          document.getElementById('delete-modal').classList.add('hidden');
+        });
+
+        document.getElementById('btn-save-gsync-url').addEventListener('click', () => {
+          const val = document.getElementById('gsync-url-input').value.trim();
+          state.settings.googleScriptUrl = val;
+          saveSettings();
+          updateGoogleSyncBadge();
+          showToast(val ? 'Ссылка Google Таблицы сохранена' : 'Автосинхронизация отключена');
+        });
+
+        document.getElementById('btn-sync-all-gsheet').addEventListener('click', syncAllShiftsToGoogleSheet);
+      }
+
+      function init() {
+        initTheme();
+        loadState();
+        updateGoogleSyncBadge();
+        bindEvents();
+        resetShiftForm();
+        renderSummary();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
