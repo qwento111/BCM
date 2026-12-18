@@ -304,16 +304,16 @@
 
         <div class="sub-card p-3 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[var(--accent)]">В выплату от BCM в четверг (100%)</span>
+            <span class="text-xs font-bold text-[var(--accent)]">В выплату от BCM в четверг (-20%)</span>
             <span class="text-[10px] text-[var(--text-muted)]">В компанию</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div class="min-w-0">
-              <label for="f-tips-card" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">TIPS на карту ($)</label>
+              <label for="f-tips-card" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">TIPS на карту (-20%)</label>
               <input type="number" id="f-tips-card" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
             </div>
             <div class="min-w-0">
-              <label for="f-services" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Services / Comm ($)</label>
+              <label for="f-services" class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Services / Comm (-20%)</label>
               <input type="number" id="f-services" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
             </div>
           </div>
@@ -551,11 +551,52 @@
       <div id="history-shifts-list" class="space-y-2.5"></div>
     </section>
 
+    <!-- ==================== ЭКРАН 4: ГРАФИК ==================== -->
+    <section id="screen-availability" class="hidden space-y-4">
+      <div class="card p-4 space-y-4">
+        <!-- Заголовок и переключатель недели -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold">График доступности</h2>
+            <p id="avail-week-range" class="text-xs font-semibold text-[var(--accent)] mt-0.5">—</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-avail-prev" aria-label="Предыдущая неделя"
+              class="w-9 h-9 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card-sub)] flex items-center justify-center text-base font-bold active:scale-95 transition">
+              &lt;
+            </button>
+            <button type="button" id="btn-avail-next" aria-label="Следующая неделя"
+              class="w-9 h-9 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card-sub)] flex items-center justify-center text-base font-bold active:scale-95 transition">
+              &gt;
+            </button>
+          </div>
+        </div>
+
+        <!-- Список 7 дней (Пн–Вс) с переключателями Yes / No -->
+        <div id="avail-days-list" class="space-y-2"></div>
+
+        <!-- Превью текста для копирования -->
+        <div class="sub-card p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[var(--text-muted)]">Предпросмотр текста</span>
+            <span class="text-[10px] text-[var(--text-muted)]">Готово к отправке</span>
+          </div>
+          <pre id="avail-preview-text" class="text-xs font-mono leading-relaxed text-[var(--text-main)] whitespace-pre-wrap select-all m-0"></pre>
+        </div>
+
+        <!-- Кнопка копирования -->
+        <button type="button" id="btn-copy-avail"
+          class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-md active:scale-[0.99] transition">
+          Скопировать текст
+        </button>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Нижняя навигация (3 вкладки) -->
+  <!-- Нижняя навигация (4 вкладки) -->
   <nav class="tab-bar fixed bottom-0 left-0 right-0 z-30">
-    <div class="max-w-lg mx-auto grid grid-cols-3 px-2 pt-1.5 pb-1">
+    <div class="max-w-lg mx-auto grid grid-cols-4 px-1 pt-1.5 pb-1">
       <button type="button" data-tab="summary" class="nav-tab flex flex-col items-center justify-center py-1.5 text-[var(--accent)] font-bold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <rect x="3" y="4" width="18" height="18" rx="2"></rect>
@@ -565,8 +606,8 @@
       </button>
 
       <button type="button" data-tab="add" class="nav-tab flex flex-col items-center justify-center py-1.5 text-[var(--text-muted)] font-medium">
-        <div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <div class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center mb-0.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path d="M12 5v14M5 12h14"></path>
           </svg>
         </div>
@@ -579,7 +620,15 @@
           <rect x="9" y="3" width="6" height="4" rx="1"></rect>
           <path d="M9 12h6M9 16h4"></path>
         </svg>
-        <span class="text-[11px]">История и итоги</span>
+        <span class="text-[11px]">История</span>
+      </button>
+
+      <button type="button" data-tab="availability" class="nav-tab flex flex-col items-center justify-center py-1.5 text-[var(--text-muted)] font-medium">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 11l3 3L22 4"></path>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        <span class="text-[11px]">График</span>
       </button>
     </div>
   </nav>
@@ -684,7 +733,8 @@
         SHIFTS: 'bcm_shifts_v8',
         SETTINGS: 'bcm_settings_v8',
         RECONCILE: 'bcm_reconcile_v8',
-        THEME: 'bcm_theme_v8'
+        THEME: 'bcm_theme_v8',
+        AVAILABILITY: 'bcm_availability_v1'
       };
 
       const MILE_RATE_DEFAULT = 0.15;
@@ -692,7 +742,7 @@
       const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
       const MONTHS_FULL = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
       const DAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-
+      const DAYS_EN_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       const INITIAL_GSHEET_SHIFTS = [
         { id: 'gs_2026-09-28', date: '2026-09-28', rate: 22, hours: 7.25, miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
         { id: 'gs_2026-09-29', date: '2026-09-29', rate: 22, hours: 3,    miles: 0, tipsCard: 0, services: 0, tipsCash: 0, extraCash: 0, note: '' },
@@ -739,7 +789,9 @@
         summaryCustomFrom: '',
         summaryCustomTo: '',
         pendingDeleteId: null,
-        reconcileTargetMondayYMD: null
+        reconcileTargetMondayYMD: null,
+        availability: {},
+        availMondayYMD: null
       };
 
       function toYMD(dateObj) {
@@ -895,6 +947,19 @@
         } catch (e) {
           state.reconciliations = {};
         }
+
+        try {
+          const rawAvail = localStorage.getItem(STORAGE_KEYS.AVAILABILITY);
+          if (rawAvail) {
+            state.availability = JSON.parse(rawAvail) || {};
+          }
+        } catch (e) {
+          state.availability = {};
+        }
+
+        // По умолчанию открываем предстоящую неделю (начиная со следующего понедельника)
+        const cw = getWeekBounds(new Date());
+        state.availMondayYMD = toYMD(addDays(cw.monday, 7));
       }
 
       function saveShifts() {
@@ -907,6 +972,10 @@
 
       function saveReconciliations() {
         localStorage.setItem(STORAGE_KEYS.RECONCILE, JSON.stringify(state.reconciliations));
+      }
+
+      function saveAvailability() {
+        localStorage.setItem(STORAGE_KEYS.AVAILABILITY, JSON.stringify(state.availability));
       }
 
       function updateGoogleSyncBadge() {
@@ -994,6 +1063,7 @@
         document.getElementById('screen-summary').classList.toggle('hidden', tabName !== 'summary');
         document.getElementById('screen-add').classList.toggle('hidden', tabName !== 'add');
         document.getElementById('screen-history').classList.toggle('hidden', tabName !== 'history');
+        document.getElementById('screen-availability').classList.toggle('hidden', tabName !== 'availability');
 
         document.querySelectorAll('.nav-tab').forEach(btn => {
           const isCurrent = btn.dataset.tab === tabName;
@@ -1005,6 +1075,7 @@
 
         if (tabName === 'summary') renderSummary();
         if (tabName === 'history') renderHistoryAndTotals();
+        if (tabName === 'availability') renderAvailability();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -1242,26 +1313,30 @@
         });
 
         document.getElementById('cw-range').textContent = formatWeekRange(cw);
-        document.getElementById('cw-thursday').textContent = `Ближайший четверг выплаты: ${formatShortDate(cw.payoutThursday)}`;
+        document.getElementById('cw-thursday').textContent =
+          `Ближайший четверг выплаты: ${formatShortDate(cw.payoutThursday)}`;
         document.getElementById('cw-bcm-payout').textContent = formatMoney(cwBcm);
         document.getElementById('cw-cash-total').textContent = formatMoney(cwCash);
         document.getElementById('cw-grand-total').textContent = formatMoney(cwGrand);
-
-        document.getElementById('cw-hours-miles').textContent = cwMiles > 0 ? `${formatHours(cwHours)} • ${cwMiles} mi` : `${formatHours(cwHours)}`;
-        document.getElementById('cw-tips-comm').textContent = `TIPS карта: $${cwTipsCard.toFixed(0)} • Services: $${cwServices.toFixed(0)}`;
-        document.getElementById('cw-shifts-toggle-label').textContent = `Смены текущей недели (${cwShifts.length})`;
+        document.getElementById('cw-hours-miles').textContent =
+          cwMiles > 0 ? `${formatHours(cwHours)} • ${cwMiles} mi` : formatHours(cwHours);
+        document.getElementById('cw-tips-comm').textContent =
+          `TIPS карта: $${cwTipsCard.toFixed(0)} • Services: $${cwServices.toFixed(0)}`;
+        document.getElementById('cw-shifts-toggle-label').textContent =
+          `Смены текущей недели (${cwShifts.length})`;
 
         const cwListEl = document.getElementById('cw-shifts-list');
-        cwListEl.innerHTML = cwShifts.length
-          ? cwShifts.map(s => createShiftRowHTML(s, false)).join('')
-          : `<p class="text-xs text-[var(--text-muted)] py-1">На этой неделе смен пока нет. Нажмите «+ Смена», чтобы добавить.</p>`;
+        if (!cwShifts.length) {
+          cwListEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] text-center py-2">На этой неделе пока нет смен.</div>`;
+        } else {
+          cwListEl.innerHTML = cwShifts.map(s => createShiftRowHTML(s, false)).join('');
+        }
 
         renderHeatmapCalendar();
       }
 
       function renderLastWeekCard() {
-        const now = new Date();
-        const cw = getWeekBounds(now);
+        const cw = getWeekBounds(new Date());
         const lw = getWeekBounds(addDays(cw.monday, -7));
 
         const lwShifts = state.shifts
@@ -1279,53 +1354,143 @@
         });
 
         document.getElementById('lw-range').textContent = formatWeekRange(lw);
-        document.getElementById('lw-thursday').textContent = `Выплата от BCM: четверг, ${formatShortDate(lw.payoutThursday)}`;
+        document.getElementById('lw-thursday').textContent =
+          `Выплата от BCM: Чт ${formatShortDate(lw.payoutThursday)}`;
         document.getElementById('lw-bcm-payout').textContent = formatMoney(lwBcm);
         document.getElementById('lw-cash-total').textContent = formatMoney(lwCash);
         document.getElementById('lw-hours-shifts').textContent = `${formatHours(lwHours)} / ${lwShifts.length}`;
-        document.getElementById('lw-services-sum').textContent = formatMoney(lwServices);
-        document.getElementById('lw-tipscard-sum').textContent = formatMoney(lwTipsCard);
-        document.getElementById('lw-cash-detail-sum').textContent = formatMoney(lwCash);
-        document.getElementById('lw-shifts-toggle-label').textContent = `Смены прошлой недели (${lwShifts.length})`;
+        document.getElementById('lw-services-sum').textContent = `$${lwServices.toFixed(0)}`;
+        document.getElementById('lw-tipscard-sum').textContent = `$${lwTipsCard.toFixed(0)}`;
+        document.getElementById('lw-cash-detail-sum').textContent = `$${lwCash.toFixed(0)}`;
+        document.getElementById('lw-shifts-toggle-label').textContent =
+          `Смены прошлой недели (${lwShifts.length})`;
 
         const lwListEl = document.getElementById('lw-shifts-list');
-        lwListEl.innerHTML = lwShifts.length
-          ? lwShifts.map(s => createShiftRowHTML(s, false)).join('')
-          : `<p class="text-xs text-[var(--text-muted)] py-1">За прошлую неделю смен нет</p>`;
+        if (!lwShifts.length) {
+          lwListEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] text-center py-2">На прошлой неделе смен не было.</div>`;
+        } else {
+          lwListEl.innerHTML = lwShifts.map(s => createShiftRowHTML(s, false)).join('');
+        }
 
+        const badge = document.getElementById('lw-status-badge');
+        const resEl = document.getElementById('lw-reconcile-result');
         const rec = state.reconciliations[lw.mondayYMD];
-        const statusBadge = document.getElementById('lw-status-badge');
-        const recResultBox = document.getElementById('lw-reconcile-result');
 
         if (rec && typeof rec.actual === 'number') {
           const diff = rec.actual - lwBcm;
-          recResultBox.classList.remove('hidden');
-          if (Math.abs(diff) < 0.01) {
-            statusBadge.textContent = 'Сверено ✓';
-            statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--green-soft)] text-[var(--green-main)]';
-            recResultBox.innerHTML = `
-              <div class="flex justify-between font-semibold text-[var(--green-main)]">
-                <span>Фактически получено от BCM:</span>
-                <span>${formatMoney(rec.actual)} (совпадает до цента)</span>
-              </div>
-              ${rec.note ? `<div class="text-[var(--text-muted)]">${escapeHTML(rec.note)}</div>` : ''}
-            `;
-          } else {
-            const sign = diff > 0 ? '+' : '';
-            statusBadge.textContent = `Расхождение ${sign}${formatMoney(diff)}`;
-            statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--red-soft)] text-[var(--red-main)]';
-            recResultBox.innerHTML = `
-              <div class="flex justify-between font-semibold">
-                <span>Факт от BCM: ${formatMoney(rec.actual)}</span>
-                <span class="${diff > 0 ? 'text-[var(--green-main)]' : 'text-[var(--red-main)]'}">Разница: ${sign}${formatMoney(diff)}</span>
-              </div>
-              ${rec.note ? `<div class="text-[var(--text-muted)]">${escapeHTML(rec.note)}</div>` : ''}
-            `;
-          }
+          const isMatch = Math.abs(diff) < 0.01;
+          badge.textContent = isMatch ? 'Сошлось ✓' : (diff > 0 ? `+$${diff.toFixed(2)}` : `-$${Math.abs(diff).toFixed(2)}`);
+          badge.className = isMatch
+            ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--green-soft)] text-[var(--green-main)]'
+            : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--red-soft)] text-[var(--red-main)]';
+
+          resEl.classList.remove('hidden');
+          resEl.innerHTML = `
+            <div class="flex justify-between">
+              <span class="text-[var(--text-muted)]">Фактически получено:</span>
+              <strong class="text-[var(--text-main)]">${formatMoney(rec.actual)}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[var(--text-muted)]">Разница:</span>
+              <strong class="${isMatch ? 'text-[var(--green-main)]' : 'text-[var(--red-main)]'}">${isMatch ? '$0.00 (точно)' : (diff > 0 ? '+' : '-') + formatMoney(Math.abs(diff))}</strong>
+            </div>
+            ${rec.note ? `<div class="text-[11px] text-[var(--text-muted)] italic pt-0.5">${escapeHTML(rec.note)}</div>` : ''}
+          `;
         } else {
-          statusBadge.textContent = 'Ожидает сверки';
-          statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--amber-soft)] text-[var(--amber-main)]';
-          recResultBox.classList.add('hidden');
+          badge.textContent = 'Ожидает сверки';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--amber-soft)] text-[var(--amber-main)]';
+          resEl.classList.add('hidden');
+          resEl.innerHTML = '';
+        }
+      }
+
+      function renderAvailability() {
+        if (!state.availMondayYMD) {
+          const cw = getWeekBounds(new Date());
+          state.availMondayYMD = toYMD(addDays(cw.monday, 7));
+        }
+        const bounds = getWeekBounds(parseYMD(state.availMondayYMD));
+        document.getElementById('avail-week-range').textContent = formatWeekRange(bounds);
+
+        if (!state.availability[bounds.mondayYMD]) {
+          state.availability[bounds.mondayYMD] = {};
+        }
+        const weekData = state.availability[bounds.mondayYMD];
+        const listEl = document.getElementById('avail-days-list');
+        const previewLines = [];
+        let rowsHTML = '';
+
+        for (let i = 0; i < 7; i++) {
+          const dayObj = addDays(bounds.monday, i);
+          const ymd = toYMD(dayObj);
+          const enDay = DAYS_EN_SHORT[i];
+          const mm = dayObj.getMonth() + 1;
+          const dd = dayObj.getDate();
+          const label = `${enDay} ${mm}/${dd}`;
+          const isYes = weekData[ymd] === 'Yes';
+          const status = isYes ? 'Yes' : 'No';
+
+          previewLines.push(`${label} — ${status}`);
+
+          rowsHTML += `
+            <div class="sub-card px-3 py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm font-bold">${label}</span>
+                <span class="text-[11px] text-[var(--text-muted)]">(${DAYS_SHORT[i]})</span>
+              </div>
+              <div class="flex items-center bg-[var(--bg-card)] p-0.5 rounded-xl border border-[var(--border-color)] shrink-0">
+                <button type="button" data-avail-ymd="${ymd}" data-avail-val="Yes"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 ${isYes ? 'bg-emerald-600 text-white shadow-sm' : 'text-[var(--text-muted)]'}">
+                  Yes
+                </button>
+                <button type="button" data-avail-ymd="${ymd}" data-avail-val="No"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition active:scale-95 ${!isYes ? 'bg-rose-600/90 text-white shadow-sm' : 'text-[var(--text-muted)]'}">
+                  No
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        listEl.innerHTML = rowsHTML;
+        document.getElementById('avail-preview-text').textContent = previewLines.join('\n');
+
+        listEl.querySelectorAll('[data-avail-ymd]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ymd = btn.dataset.availYmd;
+            const val = btn.dataset.availVal;
+            state.availability[bounds.mondayYMD][ymd] = val;
+            saveAvailability();
+            renderAvailability();
+          });
+        });
+      }
+
+      function copyAvailabilityText() {
+        const text = document.getElementById('avail-preview-text').textContent;
+        const btn = document.getElementById('btn-copy-avail');
+        const onSuccess = () => {
+          const orig = 'Скопировать текст';
+          btn.textContent = 'Скопировано ✓';
+          btn.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+          btn.classList.add('bg-emerald-600');
+          showToast('График скопирован');
+          clearTimeout(window.__copyAvailTimer);
+          window.__copyAvailTimer = setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('bg-emerald-600');
+            btn.classList.add('bg-blue-600', 'hover:bg-blue-500');
+          }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+            copyTextToClipboard(text, 'График скопирован');
+            onSuccess();
+          });
+        } else {
+          copyTextToClipboard(text, 'График скопирован');
+          onSuccess();
         }
       }
 
@@ -1941,6 +2106,20 @@
         });
 
         document.getElementById('btn-sync-all-gsheet').addEventListener('click', syncAllShiftsToGoogleSheet);
+
+        document.getElementById('btn-avail-prev').addEventListener('click', () => {
+          const cur = parseYMD(state.availMondayYMD);
+          state.availMondayYMD = toYMD(addDays(cur, -7));
+          renderAvailability();
+        });
+
+        document.getElementById('btn-avail-next').addEventListener('click', () => {
+          const cur = parseYMD(state.availMondayYMD);
+          state.availMondayYMD = toYMD(addDays(cur, 7));
+          renderAvailability();
+        });
+
+        document.getElementById('btn-copy-avail').addEventListener('click', copyAvailabilityText);
       }
 
       function init() {
